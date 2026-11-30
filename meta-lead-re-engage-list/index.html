@@ -1,0 +1,184 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>
+(()=>{const r=document.documentElement,K="mrl:theme";let t="light";try{t=localStorage.getItem(K)||"light"}catch(e){}r.dataset.theme=t;
+addEventListener("DOMContentLoaded",()=>{const h=document.querySelector("header");if(!h)return;const b=document.createElement("button");b.type="button";b.className="themebtn";
+const sync=()=>{const d=r.dataset.theme==="dark";b.textContent=d?"☀️ Light mode":"🌙 Night mode";b.setAttribute("aria-pressed",String(d))};
+b.addEventListener("click",()=>{r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem(K,r.dataset.theme)}catch(e){}sync()});sync();h.appendChild(b)})})();
+</script>
+</head><body>
+<title>Meta Lead Re-engage List · Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Archivo:wght@700;800&display=swap">
+<style>
+/* Layout: work queue — summary strip, sticky filter panel, list of account rows that collapse to cards on phones */
+:root{
+--bg:#f3f5f6;--panel:#ffffff;--fg:#14202b;--muted:#5a6876;--line:#dde3e8;--accent:#0a6c88;--accent-soft:#e3f0f4;
+--dq:#b3401b;--dq-soft:#fbe9e2;--stall:#8a6a00;--stall-soft:#fbf3d9;--lead:#2c6e3f;--lead-soft:#e3f2e7;--nc:#5b4c8f;--nc-soft:#ece9f6;
+--display:"Archivo",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme="dark"]{--bg:#0f151a;--panel:#162028;--fg:#e3e9ee;--muted:#93a2af;--line:#26323d;--accent:#55b8d6;--accent-soft:#16313b;
+--dq:#f2885e;--dq-soft:#3a2219;--stall:#e7c45a;--stall-soft:#332b12;--lead:#7fcf95;--lead-soft:#17301f;--nc:#b7a8f0;--nc-soft:#26213d;color-scheme:dark}
+header{position:relative}
+.themebtn{position:absolute;top:0;right:0;font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--fg);padding:6px 12px;border-radius:8px;cursor:pointer}
+.themebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:640px){.themebtn{position:static;justify-self:start}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14.5px;line-height:1.45}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+header{display:grid;gap:6px}
+.eyebrow{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.2vw,38px);margin:0;letter-spacing:-.015em;text-wrap:balance}
+.sub{color:var(--muted);margin:0;max-width:78ch}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sum{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:2px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.sum b{font-family:var(--display);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.sum span{font-size:12.5px;color:var(--muted)}
+.sum[data-b=dq] b{color:var(--dq)}.sum[data-b=stall] b{color:var(--stall)}.sum[data-b=lead] b{color:var(--lead)}.sum[data-b=nocomp] b{color:var(--nc)}
+.sum[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-1px}
+.panel{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;box-shadow:0 6px 18px -14px rgba(0,0,0,.35)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.frow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.flabel{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;min-width:84px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:transparent;color:var(--fg);padding:5px 11px;border-radius:999px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip i{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.chip[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
+.chip[aria-pressed=true] i{color:var(--accent)}
+.chip:focus-visible,.sum:focus-visible,input:focus-visible,select:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=search],select{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+input[type=search]{flex:1 1 220px;min-width:0}
+.toggle{display:flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.reset{font:inherit;font-size:13px;background:none;border:0;color:var(--accent);cursor:pointer;padding:4px}
+.count{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin-left:auto}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,2.8fr) 1.1fr .85fr 1.1fr .9fr 1.15fr;gap:14px;padding:13px 16px;border-top:1px solid var(--line);align-items:start}
+.row.head{border-top:0;background:var(--bg);padding-block:9px;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.row.head button{all:unset;cursor:pointer}.row.head button:focus-visible{outline:2px solid var(--accent)}
+.row.head button[data-dir]::after{content:attr(data-dir);margin-left:4px}
+.name{display:grid;gap:4px;min-width:0}
+.name > a{color:var(--fg);font-weight:600;text-decoration:none;font-size:15px}
+.name > a:hover{color:var(--accent);text-decoration:underline}
+.name > a::after{content:" ↗";color:var(--accent);font-size:12px}
+.note{color:var(--muted);font-size:13px;line-height:1.4}
+.tag{justify-self:start;font-size:11px;font-weight:600;letter-spacing:.03em;padding:2px 8px;border-radius:4px}
+.tag.dq{background:var(--dq-soft);color:var(--dq)}.tag.stall{background:var(--stall-soft);color:var(--stall)}.tag.lead{background:var(--lead-soft);color:var(--lead)}.tag.nocomp{background:var(--nc-soft);color:var(--nc)}
+.cell{display:grid;gap:2px;min-width:0}
+.k{display:none;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.v{font-size:13.5px}.v small{display:block;color:var(--muted);font-size:12px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.rev3{color:var(--dq);font-weight:600}
+.own-none{color:var(--muted);font-style:italic}
+.stale{color:var(--dq)}
+.phone{display:flex;gap:6px;align-items:center}
+.copy{font:inherit;font-size:11px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:4px;padding:1px 6px;cursor:pointer}
+.links{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:13px}
+.links .lk{display:inline-flex;gap:5px;align-items:baseline;min-width:0}
+.lk a{color:var(--accent);text-decoration:none;font-weight:500}.lk a:hover{text-decoration:underline}
+.lk em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.lbl{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;min-width:62px}
+.name .plain{font-weight:600;font-size:15px}
+.empty{padding:32px 16px;color:var(--muted);text-align:center}
+.foot{color:var(--muted);font-size:12.5px;max-width:95ch;margin:0}
+@media (max-width:860px){
+ .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .row.head{display:none}
+ .row{grid-template-columns:1fr 1fr;gap:10px 14px}
+ .name{grid-column:1/-1}
+ .k{display:block}
+ .flabel{min-width:0;width:100%}
+}
+@media (prefers-reduced-motion:no-preference){.row:not(.head){transition:background .12s}.row:not(.head):hover{background:var(--bg)}}
+</style>
+<div class="wrap">
+<header>
+<div class="eyebrow">Demo · Meta lead recovery · Fri Oct 16, 8:18 PM PT</div>
+<h1>Meta Lead Re-engage List</h1>
+<p class="sub">Based on the HubSpot filters built to sort through these leads: Meta Leads $2M–$3M, Meta Leads $3M+, and Meta Lead Companies Over $1M. Revenue is the band the Meta lead contact entered. Everything here has gone 48+ hours without a touch. Other reps' accounts, my own book, customers, live deals and junk records are removed. This is a demo copy: every company, contact, rep and phone number is made up.</p>
+</header>
+<div class="summary" id="summary"></div>
+<section class="panel" aria-label="Filters">
+ <div class="frow"><span class="flabel">Bucket</span><div class="chips" id="fb"></div></div>
+ <div class="frow"><span class="flabel">Time zone</span><div class="chips" id="ftz"></div></div>
+ <div class="frow"><span class="flabel">Revenue</span><div class="chips" id="frev"></div></div>
+ <div class="tools">
+  <input type="search" id="q" placeholder="Search company, owner, city or state" aria-label="Search">
+  <label class="toggle"><input type="checkbox" id="fu">Unowned or inactive owner</label>
+  <label class="toggle"><input type="checkbox" id="fp">Has phone</label>
+  <button class="reset" id="reset" type="button">Clear filters</button>
+  <span class="count" id="count"></span>
+ </div>
+</section>
+<div class="list" role="table" aria-label="Accounts">
+ <div class="row head" role="row">
+  <button data-k="name" role="columnheader">Company</button>
+  <button data-k="tzorder" role="columnheader">Location</button>
+  <button data-k="rev" role="columnheader">Revenue</button>
+  <button data-k="own" role="columnheader">Owner</button>
+  <button data-k="days" role="columnheader">Last touch</button>
+  <span role="columnheader">Phone</span>
+ </div>
+ <div id="rows"></div>
+</div>
+<p class="foot">Revenue is the annual revenue on the Meta lead contact; where a company has more than one Meta contact, the highest band is used for filtering and each contact shows its own. Touches is HubSpot's company contact count. Location comes from the company record, or from the Meta contact's zip or phone when the company has none; "Unknown" means neither had it. Contact-only rows have no company record attached. In the real list every line links to the company record, each Meta contact, and each Meta deal in HubSpot. In this demo the links are placeholders.</p>
+</div>
+<script>
+const ROWS = [{"sec": "dq", "kind": "c", "id": 1000, "name": "Desert Peak Heating & Air", "st": "AZ", "band": "$3M+ / $6.2M rev", "own": "Former rep", "t": 38, "last": "9/15", "note": "DQ'd for timing in the spring. Said to try again once the busy season ends.", "days": 31, "url": "#", "hi": true, "city": "Mesa", "tz": "Mountain", "phone": "(480) 555-0142", "inactive": true, "deals": [{"name": "Desert Peak Heating & Air - Meta", "stage": "DQ", "url": "#"}], "contacts": [{"name": "Rick Alvarado", "rev": "3", "url": "#", "revl": "$3M+"}], "rev": "3", "revl": "$3M+", "curl": "#"}, {"sec": "dq", "kind": "c", "id": 1001, "name": "Cardinal Climate Services", "st": "OH", "band": "$2.4M rev", "own": "No owner", "t": 22, "last": "8/30", "note": "Lost to price. Owner liked the product, wanted fewer units to start.", "days": 47, "url": "#", "hi": false, "city": "Columbus", "tz": "Eastern", "phone": "(614) 555-0163", "inactive": true, "deals": [{"name": "Cardinal Climate Services - Meta", "stage": "Closed Lost", "url": "#"}], "contacts": [{"name": "Tom Kowalski", "rev": "2", "url": "#", "revl": "$2M–$3M"}, {"name": "Beth Kowalski", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "2", "revl": "$2M–$3M", "curl": "#"}, {"sec": "dq", "kind": "c", "id": 1002, "name": "Twin Cities Furnace & Air", "st": "MN", "band": "$3M+ / $11M rev", "own": "Former rep", "t": 41, "last": "8/13", "note": "", "days": 64, "url": "#", "hi": true, "city": "St. Paul", "tz": "Central", "phone": "(651) 555-0158", "inactive": true, "deals": [{"name": "Twin Cities Furnace & Air - Meta", "stage": "DQ", "url": "#"}], "contacts": [{"name": "Eric Lindqvist", "rev": "3", "url": "#", "revl": "$3M+"}], "rev": "3", "revl": "$3M+", "curl": "#"}, {"sec": "dq", "kind": "c", "id": 1003, "name": "Lakeshore Comfort Co.", "st": "WI", "band": "$1.6M rev", "own": "No owner", "t": 12, "last": "7/20", "note": "Marked DQ with no reason logged.", "days": 88, "url": "#", "hi": false, "city": "Milwaukee", "tz": "Central", "phone": "(414) 555-0129", "inactive": true, "deals": [{"name": "Lakeshore Comfort - Meta", "stage": "DQ", "url": "#"}], "contacts": [{"name": "Amy Brandt", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "stall", "kind": "c", "id": 1004, "name": "Lone Star Comfort Co.", "st": "TX", "band": "$3M+ / $8.5M rev", "own": "Jordan P.", "t": 27, "last": "10/4", "note": "Demo went well, waiting on the GM to talk to the owner.", "days": 12, "url": "#", "hi": true, "city": "San Antonio", "tz": "Central", "phone": "(210) 555-0187", "inactive": false, "deals": [{"name": "Lone Star Comfort Co. - Meta", "stage": "Demo Meeting Completed", "url": "#"}], "contacts": [{"name": "Dana Whitfield", "rev": "3", "url": "#", "revl": "$3M+"}], "rev": "3", "revl": "$3M+", "curl": "#"}, {"sec": "stall", "kind": "c", "id": 1005, "name": "Evergreen Climate Control", "st": "WA", "band": "$2.1M rev", "own": "Former rep", "t": 19, "last": "9/20", "note": "", "days": 26, "url": "#", "hi": false, "city": "Tacoma", "tz": "Pacific", "phone": "(253) 555-0147", "inactive": true, "deals": [{"name": "Evergreen Climate Control - Meta", "stage": "Demo Meeting Missed", "url": "#"}], "contacts": [{"name": "Megan Holt", "rev": "2", "url": "#", "revl": "$2M–$3M"}], "rev": "2", "revl": "$2M–$3M", "curl": "#"}, {"sec": "stall", "kind": "c", "id": 1006, "name": "Blue Ridge Mechanical", "st": "NC", "band": "$3M+ / $14M rev", "own": "Alyssa K.", "t": 33, "last": "10/7", "note": "", "days": 9, "url": "#", "hi": true, "city": "Asheville", "tz": "Eastern", "phone": "(828) 555-0151", "inactive": false, "deals": [{"name": "Blue Ridge Mechanical - Meta", "stage": "Follow Up Scheduled", "url": "#"}], "contacts": [{"name": "Sarah Pruitt", "rev": "3", "url": "#", "revl": "$3M+"}], "rev": "3", "revl": "$3M+", "curl": "#"}, {"sec": "stall", "kind": "c", "id": 1007, "name": "Summit Air Solutions", "st": "CO", "band": "$1.9M rev", "own": "No owner", "t": 15, "last": "9/8", "note": "Demo date passed with nothing logged.", "days": 38, "url": "#", "hi": false, "city": "Colorado Springs", "tz": "Mountain", "phone": "(719) 555-0190", "inactive": true, "deals": [{"name": "Summit Air Solutions - Meta", "stage": "Demo Booked/Scheduled", "url": "#"}], "contacts": [{"name": "Greg Novak", "rev": "1", "url": "#", "revl": "$1M–$2M"}, {"name": "Ana Gutierrez", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "stall", "kind": "c", "id": 1008, "name": "Palmetto Air & Heat", "st": "SC", "band": "$2.7M rev", "own": "Former rep", "t": 24, "last": "8/25", "note": "", "days": 52, "url": "#", "hi": false, "city": "Charleston", "tz": "Eastern", "phone": "", "inactive": true, "deals": [{"name": "Palmetto Air & Heat - Meta", "stage": "Follow Up Meeting Missed", "url": "#"}], "contacts": [{"name": "Charles Grant", "rev": "2", "url": "#", "revl": "$2M–$3M"}], "rev": "2", "revl": "$2M–$3M", "curl": "#"}, {"sec": "stall", "kind": "c", "id": 1009, "name": "Coastline Mechanical", "st": "FL", "band": "$3M+ / $5.1M rev", "own": "Former rep", "t": 30, "last": "9/5", "note": "Contract sent, never signed.", "days": 41, "url": "#", "hi": true, "city": "Sarasota", "tz": "Eastern", "phone": "(941) 555-0166", "inactive": true, "deals": [{"name": "Coastline Mechanical - Meta", "stage": "Contract Sent", "url": "#"}], "contacts": [{"name": "Victor Ramos", "rev": "3", "url": "#", "revl": "$3M+"}], "rev": "3", "revl": "$3M+", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1010, "name": "Bayside Air Pros", "st": "FL", "band": "$1.4M rev", "own": "Former rep", "t": 11, "last": "9/27", "note": "", "days": 19, "url": "#", "hi": false, "city": "Tampa", "tz": "Eastern", "phone": "(813) 555-0119", "inactive": true, "deals": [{"name": "Bayside Air Pros - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Marcus Lee", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1011, "name": "Prairie Wind HVAC", "st": "KS", "band": "$1.2M rev", "own": "No owner", "t": 6, "last": "9/23", "note": "", "days": 23, "url": "#", "hi": false, "city": "Wichita", "tz": "Central", "phone": "(316) 555-0136", "inactive": true, "deals": [{"name": "Prairie Wind HVAC - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Josh Engel", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1012, "name": "Gulf Coast Cooling", "st": "AL", "band": "$2.2M rev", "own": "Former rep", "t": 9, "last": "9/16", "note": "", "days": 30, "url": "#", "hi": false, "city": "Mobile", "tz": "Central", "phone": "(251) 555-0112", "inactive": true, "deals": [{"name": "Gulf Coast Cooling - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Terrence Boyd", "rev": "2", "url": "#", "revl": "$2M–$3M"}], "rev": "2", "revl": "$2M–$3M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1013, "name": "Keystone Comfort Pros", "st": "PA", "band": "$3M+ / $4.4M rev", "own": "Marco D.", "t": 14, "last": "10/10", "note": "", "days": 6, "url": "#", "hi": true, "city": "Harrisburg", "tz": "Eastern", "phone": "(717) 555-0183", "inactive": false, "deals": [{"name": "Keystone Comfort Pros - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Dave Mancini", "rev": "3", "url": "#", "revl": "$3M+"}], "rev": "3", "revl": "$3M+", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1014, "name": "Silver State Air", "st": "NV", "band": "$3M+ / $9.8M rev", "own": "Former rep", "t": 17, "last": "9/2", "note": "Three locations around Vegas.", "days": 44, "url": "#", "hi": true, "city": "Henderson", "tz": "Pacific", "phone": "(702) 555-0161", "inactive": true, "deals": [{"name": "Silver State Air - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Brian Kessler", "rev": "3", "url": "#", "revl": "$3M+"}], "rev": "3", "revl": "$3M+", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1015, "name": "Great Lakes Heating Co.", "st": "MI", "band": "$1.7M rev", "own": "No owner", "t": 8, "last": "8/20", "note": "", "days": 57, "url": "#", "hi": false, "city": "Grand Rapids", "tz": "Eastern", "phone": "(616) 555-0116", "inactive": true, "deals": [{"name": "Great Lakes Heating Co. - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Paul Ostrowski", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1016, "name": "Magnolia Mechanical", "st": "MS", "band": "$1.1M rev", "own": "Former rep", "t": 5, "last": "10/1", "note": "", "days": 15, "url": "#", "hi": false, "city": "Jackson", "tz": "Central", "phone": "", "inactive": true, "deals": [{"name": "Magnolia Mechanical - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Denise Carter", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1017, "name": "Rio Grande Air", "st": "TX", "band": "$2.5M rev", "own": "Jordan P.", "t": 12, "last": "10/12", "note": "Prefers Spanish.", "days": 4, "url": "#", "hi": false, "city": "McAllen", "tz": "Central", "phone": "(956) 555-0125", "inactive": false, "deals": [{"name": "Rio Grande Air - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Jorge Salinas", "rev": "2", "url": "#", "revl": "$2M–$3M"}], "rev": "2", "revl": "$2M–$3M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1018, "name": "Coastal Carolina Air", "st": "NC", "band": "$1.3M rev", "own": "Former rep", "t": 10, "last": "9/11", "note": "", "days": 35, "url": "#", "hi": false, "city": "Wilmington", "tz": "Eastern", "phone": "(910) 555-0131", "inactive": true, "deals": [{"name": "Coastal Carolina Air - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Tasha Morris", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1019, "name": "Valley Breeze HVAC", "st": "CA", "band": "$1.5M rev", "own": "No owner", "t": 4, "last": "9/25", "note": "", "days": 21, "url": "#", "hi": false, "city": "Fresno", "tz": "Pacific", "phone": "(559) 555-0139", "inactive": true, "deals": [{"name": "Valley Breeze HVAC - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Rosa Mendoza", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1020, "name": "Hometown Comfort Group", "st": "", "band": "$3M+", "own": "Former rep", "t": 7, "last": "9/18", "note": "", "days": 28, "url": "#", "hi": true, "city": "", "tz": "Unknown", "phone": "", "inactive": true, "deals": [{"name": "Hometown Comfort Group - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Kevin Shaw", "rev": "3", "url": "#", "revl": "$3M+"}, {"name": "Lisa Shaw", "rev": "2", "url": "#", "revl": "$2M–$3M"}], "rev": "3", "revl": "$3M+", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1021, "name": "Ozark Comfort Systems", "st": "MO", "band": "$1.8M rev", "own": "Alyssa K.", "t": 13, "last": "10/8", "note": "", "days": 8, "url": "#", "hi": false, "city": "Springfield", "tz": "Central", "phone": "(417) 555-0177", "inactive": false, "deals": [{"name": "Ozark Comfort Systems - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Wade Collins", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1022, "name": "Granite State HVAC", "st": "NH", "band": "$2.0M rev", "own": "Former rep", "t": 3, "last": "Never", "note": "", "days": null, "url": "#", "hi": false, "city": "Manchester", "tz": "Eastern", "phone": "(603) 555-0114", "inactive": true, "deals": [{"name": "Granite State HVAC - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Nate Pelletier", "rev": "2", "url": "#", "revl": "$2M–$3M"}], "rev": "2", "revl": "$2M–$3M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1023, "name": "Bluegrass Heating & Air", "st": "KY", "band": "$1.2M rev", "own": "No owner", "t": 9, "last": "9/13", "note": "", "days": 33, "url": "#", "hi": false, "city": "Lexington", "tz": "Eastern", "phone": "(859) 555-0140", "inactive": true, "deals": [{"name": "Bluegrass Heating & Air - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Ray Thornton", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1024, "name": "Mesa Verde Climate", "st": "CO", "band": "$2.3M rev", "own": "Former rep", "t": 6, "last": "8/28", "note": "", "days": 49, "url": "#", "hi": false, "city": "Grand Junction", "tz": "Mountain", "phone": "(970) 555-0121", "inactive": true, "deals": [{"name": "Mesa Verde Climate - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Heather Lyle", "rev": "2", "url": "#", "revl": "$2M–$3M"}], "rev": "2", "revl": "$2M–$3M", "curl": "#"}, {"sec": "lead", "kind": "c", "id": 1025, "name": "Peach State Air", "st": "GA", "band": "$1.6M rev", "own": "Marco D.", "t": 11, "last": "10/6", "note": "", "days": 10, "url": "#", "hi": false, "city": "Macon", "tz": "Eastern", "phone": "(478) 555-0185", "inactive": false, "deals": [{"name": "Peach State Air - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Andre Fields", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": "#"}, {"sec": "nocomp", "kind": "k", "id": 1026, "name": "Luis Hernández", "st": "TX", "band": "$2M", "own": "No owner", "t": null, "last": "Never", "note": "", "days": null, "url": "#", "hi": false, "city": "El Paso", "tz": "Mountain", "phone": "(915) 555-0174", "inactive": true, "deals": [], "contacts": [{"name": "Luis Hernández", "rev": "2", "url": "#", "revl": "$2M–$3M"}], "rev": "2", "revl": "$2M–$3M", "curl": null}, {"sec": "nocomp", "kind": "k", "id": 1027, "name": "Carla Nguyen", "st": "TX", "band": "$1M+", "own": "No owner", "t": null, "last": "Never", "note": "", "days": null, "url": "#", "hi": false, "city": "Austin", "tz": "Central", "phone": "(512) 555-0193", "inactive": true, "deals": [{"name": "Nguyen Heating & Air - Meta", "stage": "Lead - Submission Form Complete", "url": "#"}], "contacts": [{"name": "Carla Nguyen", "rev": "1", "url": "#", "revl": "$1M–$2M"}], "rev": "1", "revl": "$1M–$2M", "curl": null}, {"sec": "nocomp", "kind": "k", "id": 1028, "name": "Gabriel Ortiz", "st": "", "band": "$3M+", "own": "No owner", "t": null, "last": "Never", "note": "", "days": null, "url": "#", "hi": true, "city": "", "tz": "Unknown", "phone": "", "inactive": true, "deals": [], "contacts": [{"name": "Gabriel Ortiz", "rev": "3", "url": "#", "revl": "$3M+"}], "rev": "3", "revl": "$3M+", "curl": null}];
+const BK={dq:"DQ'd / given up",stall:"Stalled deal",lead:"Worked lead, no deal",nocomp:"Contact only"};
+const BKD={dq:"Start here",stall:"Check with owner first",lead:"Called, never converted",nocomp:"No company record"};
+const TZS=["Eastern","Central","Mountain","Pacific","Unknown"];
+const REV=[["3","$3M+"],["2","$2M–$3M"],["1","$1M–$2M"],["0","Under $1M"],["u","Not listed"]].filter(([v])=>ROWS.some(r=>r.rev===v));
+const TZO={Eastern:0,Central:1,Mountain:2,Pacific:3,Unknown:4};
+ROWS.forEach(r=>r.tzorder=TZO[r.tz]);
+const st={b:new Set(),tz:new Set(),rev:new Set(),q:"",fu:false,fp:false,sk:"days",dir:-1};
+try{const s=JSON.parse(localStorage.getItem("mrl-demo")||"null");if(s){["b","tz","rev"].forEach(k=>st[k]=new Set(s[k]||[]));st.sk=s.sk||st.sk;st.dir=s.dir||st.dir}}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function save(){try{localStorage.setItem("mrl-demo",JSON.stringify({b:[...st.b],tz:[...st.tz],rev:[...st.rev],sk:st.sk,dir:st.dir}))}catch(e){}}
+function passes(r,skip){
+ if(skip!=="b"&&st.b.size&&!st.b.has(r.sec))return false;
+ if(skip!=="tz"&&st.tz.size&&!st.tz.has(r.tz))return false;
+ if(skip!=="rev"&&st.rev.size&&!st.rev.has(r.rev))return false;
+ if(st.fu&&!r.inactive)return false;
+ if(st.fp&&!r.phone)return false;
+ if(st.q){const h=(r.name+" "+r.own+" "+r.city+" "+r.st+" "+r.note+" "+r.contacts.map(c=>c.name).join(" ")+" "+r.deals.map(d=>d.name).join(" ")).toLowerCase();if(!h.includes(st.q))return false}
+ return true}
+function chips(el,items,key){
+ el.innerHTML=items.map(([v,l])=>{const n=ROWS.filter(r=>passes(r,key)&&(key==="b"?r.sec:key==="tz"?r.tz:r.rev)===v).length;
+  return `<button class="chip" type="button" aria-pressed="${st[key].has(v)}" data-v="${v}">${l}<i>${n}</i></button>`}).join("");
+ el.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{const v=c.dataset.v;st[key].has(v)?st[key].delete(v):st[key].add(v);save();render()})}
+function render(){
+ $("summary").innerHTML=Object.keys(BK).map(k=>`<button class="sum" type="button" data-b="${k}" aria-pressed="${st.b.size===1&&st.b.has(k)}"><b>${ROWS.filter(r=>r.sec===k).length}</b><span>${BK[k]} · ${BKD[k]}</span></button>`).join("");
+ $("summary").querySelectorAll(".sum").forEach(s=>s.onclick=()=>{const k=s.dataset.b;const only=st.b.size===1&&st.b.has(k);st.b=only?new Set():new Set([k]);save();render()});
+ chips($("fb"),Object.entries(BK),"b");chips($("ftz"),TZS.map(t=>[t,t]),"tz");chips($("frev"),REV,"rev");
+ let r=ROWS.filter(x=>passes(x));
+ const k=st.sk;r.sort((a,b)=>{let A=a[k],B=b[k];if(k==="days"){A=A??9999;B=B??9999}if(k==="rev"){A="u0123".indexOf(A);B="u0123".indexOf(B)}if(typeof A==="string"){A=A.toLowerCase();B=B.toLowerCase()}return (A>B?1:A<B?-1:0)*st.dir});
+ document.querySelectorAll(".row.head button").forEach(b=>{if(b.dataset.k===k)b.dataset.dir=st.dir>0?"↑":"↓";else delete b.dataset.dir});
+ $("count").textContent=`${r.length} of ${ROWS.length}`;
+ $("rows").innerHTML=r.length?r.map(x=>{
+  const loc=[x.city,x.st].filter(Boolean).join(", ")||"—";
+  const co=x.curl?`<a href="${x.curl}" target="_blank" rel="noopener">${esc(x.name)}</a>`:`<span class="plain">${esc(x.name)}</span>`;
+  const cl=x.contacts.map(c=>`<span class="lk"><a href="${c.url}" target="_blank" rel="noopener">${esc(c.name)}</a><em>${c.revl}</em></span>`).join("");
+  const dl=x.deals.length?x.deals.map(d=>`<span class="lk"><a href="${d.url}" target="_blank" rel="noopener">${esc(d.name)}</a><em>${esc(d.stage)}</em></span>`).join(""):`<span class="lk"><em>No Meta deal on file</em></span>`;
+  return `<div class="row" role="row">
+   <div class="name"><span class="tag ${x.sec}">${BK[x.sec]}</span>${co}${x.curl?"":`<span class="note">No company record. Associate one when you work it.</span>`}
+    <div class="links"><span class="lbl">Contact</span>${cl}</div>
+    <div class="links"><span class="lbl">Meta deal</span>${dl}</div>
+    ${x.note&&x.curl?`<span class="note">${esc(x.note)}</span>`:""}</div>
+   <div class="cell"><span class="k">Location</span><span class="v">${esc(loc)}<small>${x.tz}</small></span></div>
+   <div class="cell"><span class="k">Revenue</span><span class="v ${x.rev==="3"?"rev3":""}">${x.revl}<small>from contact</small></span></div>
+   <div class="cell"><span class="k">Owner</span><span class="v ${x.inactive?"own-none":""}">${esc(x.own)}<small>${x.t!=null?x.t+" touches":""}</small></span></div>
+   <div class="cell"><span class="k">Last touch</span><span class="v mono ${x.days==null||x.days>=21?"stale":""}">${x.last?x.last:"Never"}<small>${x.days!=null?x.days+" days ago":"no contact logged"}</small></span></div>
+   <div class="cell"><span class="k">Phone</span>${x.phone?`<span class="v phone mono"><span>${x.phone}</span><button class="copy" type="button" data-p="${x.phone}">Copy</button></span>`:`<span class="v own-none">Not on file</span>`}</div>
+  </div>`}).join(""):`<div class="empty">No accounts match these filters. Clear a filter to see more.</div>`;
+ $("rows").querySelectorAll(".copy").forEach(b=>b.onclick=()=>{const p=b.dataset.p;(navigator.clipboard?navigator.clipboard.writeText(p):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)}).catch(()=>{const s=window.getSelection(),rg=document.createRange();rg.selectNodeContents(b.previousElementSibling);s.removeAllRanges();s.addRange(rg)})});
+}
+document.querySelectorAll(".row.head button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(st.sk===k)st.dir*=-1;else{st.sk=k;st.dir=(k==="days"||k==="rev")?-1:1}save();render()});
+$("q").addEventListener("input",e=>{st.q=e.target.value.trim().toLowerCase();render()});
+$("fu").addEventListener("change",e=>{st.fu=e.target.checked;render()});
+$("fp").addEventListener("change",e=>{st.fp=e.target.checked;render()});
+$("reset").onclick=()=>{st.b.clear();st.tz.clear();st.rev.clear();st.q="";st.fu=st.fp=false;$("q").value="";$("fu").checked=$("fp").checked=false;save();render()};
+render();
+</script>
+
+<div id="demotoast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--fg);color:var(--panel);font-size:13px;font-weight:600;padding:9px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20">In the real list this opens the HubSpot record.</div>
+<script>document.addEventListener("click",e=>{const a=e.target.closest('a[href="#"]');if(!a)return;e.preventDefault();const t=document.getElementById("demotoast");t.style.opacity=1;clearTimeout(t._h);t._h=setTimeout(()=>t.style.opacity=0,1800)});</script>
+</body></html>
